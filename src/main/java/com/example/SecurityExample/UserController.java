@@ -18,7 +18,9 @@ public class UserController {
     }
     @PostMapping("/login")
     public String login(@RequestBody Users user){
-        System.out.println(user);
+        System.out.println(user.getPassword());
+        System.out
+                .println(user.getUsername());
         return userService.verify(user);
     }
 }

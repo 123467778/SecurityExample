@@ -21,20 +21,26 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-    private String secretKey ="";
+    private static final String secretKey =
+            "mysecretkeymysecretkeymysecretkey123456";
 
-    public JwtService(){
-        try{
-            KeyGenerator keyGen =KeyGenerator.getInstance("HmacSHA256");
-
-            SecretKey sk =keyGen.generateKey();
-            secretKey = Base64.getEncoder().encodeToString(sk.getEncoded());
-
-        }
-        catch (NoSuchAlgorithmException e){
-            throw new RuntimeException();
-        }
-    }
+//    public JwtService(){
+//        try{
+//            KeyGenerator keyGen =KeyGenerator.getInstance("HmacSHA256");
+//
+//            SecretKey sk =keyGen.generateKey();
+//            secretKey = Base64.getEncoder().encodeToString(sk.getEncoded());
+//
+//        }
+//        catch (NoSuchAlgorithmException e){
+//            throw new RuntimeException();
+//        }
+//    }
+private SecretKey getKey() {
+    return Keys.hmacShaKeyFor(
+            secretKey.getBytes()
+    );
+}
 
 
 
@@ -44,17 +50,18 @@ public class JwtService {
         return Jwts.builder().claims().add(claims)
                 .subject(username)
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis()+60*60*30))
+                .expiration(new Date(System.currentTimeMillis()+1000L*60*30))
                 .and()
                 .signWith(getKey())
                 .compact();
     }
 
-    public SecretKey getKey(){
-        byte[] keyBytes = Decoders.BASE64.decode(secretKey);
-        return Keys.hmacShaKeyFor(keyBytes);
+//    public SecretKey getKey(){
+//        byte[] keyBytes = Decoders.BASE64.decode(secretKey);
+//        return Keys.hmacShaKeyFor(keyBytes);
+//
+//    }
 
-    }
 
     public String extractUserName(String token) {
         return extractClaim(token,Claims::getSubject);
